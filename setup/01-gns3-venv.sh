@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 01-gns3-venv.sh — pasang GNS3 2.2 (server + GUI) di virtualenv user-space
+# 01-gns3-venv.sh: pasang GNS3 2.2 (server + GUI) di virtualenv user-space
 # Tidak butuh root.
 set -euo pipefail
 

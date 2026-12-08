@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------
-# 00-deps.sh — dependency instalasi GNS3 + QEMU + libvirt (IGOS Nusantara 26 / EL10)
+# 00-deps.sh: dependency instalasi GNS3 + QEMU + libvirt (IGOS Nusantara 26 / EL10)
 # Jalankan SEKALI dengan sudo:
 #     sudo bash setup/00-deps.sh
 # Semua output dnf disimpan ke setup/dnf-install.log

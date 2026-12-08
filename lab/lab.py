@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-lab.py — Pembangun & penguji lab Load Balancing NGINX di GNS3
+lab.py: Pembangun & penguji lab Load Balancing NGINX di GNS3
 (4 x Ubuntu 24.04 cloud-image QEMU node)
 
 Subcommand:
@@ -332,7 +332,7 @@ def build_seeds():
     geniso = shutil.which("genisoimage")
     xorriso = shutil.which("xorriso")
     if not geniso and not xorriso:
-        sys.exit("genisoimage/xorriso belum ada — jalankan setup/00-deps.sh dulu")
+        sys.exit("genisoimage/xorriso belum ada, jalankan setup/00-deps.sh dulu")
     SEED_DIR.mkdir(parents=True, exist_ok=True)
     for n in NODES:
         d = CI_DIR / n["name"]
@@ -349,7 +349,7 @@ def build_seeds():
 
 def build_disks():
     if not shutil.which("qemu-img"):
-        sys.exit("qemu-img belum ada — jalankan setup/00-deps.sh dulu")
+        sys.exit("qemu-img belum ada, jalankan setup/00-deps.sh dulu")
     DISK_DIR.mkdir(parents=True, exist_ok=True)
     # base image diperbesar sekali ke 10G (spesifikasi lab)
     size = run(["qemu-img", "info", "--output=json", str(BASE_IMG)])
@@ -456,7 +456,7 @@ def qemu_binary():
             real = p
             break
     if real is None:
-        sys.exit("QEMU tidak ditemukan — jalankan setup/00-deps.sh")
+        sys.exit("QEMU tidak ditemukan, jalankan setup/00-deps.sh")
 
     QEMU_BIN_DIR.mkdir(parents=True, exist_ok=True)
     link = QEMU_BIN_DIR / "qemu-kvm"
@@ -557,7 +557,7 @@ def project_id():
     for p in api("GET", "/projects"):
         if p["name"] == PROJECT_NAME:
             return p["project_id"]
-    sys.exit("project belum dibangun — jalankan: python3 lab/lab.py build")
+    sys.exit("project belum dibangun. Jalankan: python3 lab/lab.py build")
 
 
 def node_map(pid):

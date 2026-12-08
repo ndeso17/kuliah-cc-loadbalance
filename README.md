@@ -1,4 +1,4 @@
-# Lab Load Balancing NGINX — GNS3 (pengganti VirtualBox)
+# Lab Load Balancing NGINX di GNS3 (pengganti VirtualBox)
 
 Replikasi jobsheet `TugasLoadBalance.pdf` memakai **GNS3 2.2.63 + QEMU/KVM**, bukan
 Oracle VM VirtualBox. Topologi, alamat IP, algoritma, dan skenario pengujian tetap sama.
@@ -14,7 +14,7 @@ Hasil lengkap ada di [`LAPORAN.md`](LAPORAN.md) dan `lab/results.json`.
 | Konsol VM: jendela VirtualBox | Konsol: klik kanan node → **Console** (telnet) di GNS3 GUI |
 | NIC keluar untuk internet | NIC **`uplink0`** tiap VM → Cloud node → `virbr0` (NAT libvirt) |
 | IP statis via Netplan manual | Netplan otomatis dari **cloud-init** |
-| RAM 768 MB–1 GB per VM | 768 MB per VM (3 VM ≈ 2,3 GB, hemat ±1 GB tanpa VM client) |
+| RAM 768 MB sampai 1 GB per VM | 768 MB per VM (3 VM ≈ 2,3 GB, hemat ±1 GB tanpa VM client) |
 
 ### Peta IP
 
@@ -23,7 +23,7 @@ Hasil lengkap ada di [`LAPORAN.md`](LAPORAN.md) dan `lab/results.json`.
 | `vm-lb` | Load balancer NGINX | 192.168.100.10 | 192.168.122.10 |
 | `vm-web1` | Backend 1 | 192.168.100.11 | 192.168.122.11 |
 | `vm-web2` | Backend 2 | 192.168.100.12 | 192.168.122.12 |
-| host | Client + ApacheBench (`ab`) | 192.168.100.1 | — |
+| host | Client + ApacheBench (`ab`) | 192.168.100.1 | tidak ada |
 
 Login VM: `ubuntu` / `ubuntu`, `sudo` tanpa password, SSH key `~/.ssh/lab_gns3` terpasang.
 
@@ -80,8 +80,8 @@ sudo lb-set-algo leastconn
 | Round Robin (10 req / 2000 req) | 5 : 5 / 1000 : 1000; 1838 RPS; 27,2 ms |
 | Weighted 3:1 (8 req / 2000 req) | 6 : 2 / **1500 : 500**; 1796 RPS; 27,8 ms |
 | Least Connections (10 paralel / 2000 req) | 5 : 5 / 1004 : 996; 1820 RPS; 27,5 ms |
-| Failover A — `systemctl stop nginx` | transisi **0,35 s**, 0 request gagal |
-| Failover B — VM power off | transisi **0,36 s**, 0 request gagal |
+| Failover A: `systemctl stop nginx` | transisi **0,35 s**, 0 request gagal |
+| Failover B: VM power off | transisi **0,36 s**, 0 request gagal |
 | `ab -n 5000 -c 100` | **1693 RPS**, 59,1 ms, **0 failed**, 2500 : 2500 |
 | Puncak CPU | vm-lb **82 %**, vm-web1 52 %, vm-web2 52 % |
 | RAM host selama uji | tersedia 6127 → 6111 MB, **tanpa OOM** |
@@ -106,5 +106,5 @@ lab/cloud-init/<node>/    # user-data, meta-data, network-config per node
 lab/seeds/*.iso           # seed ISO NoCloud (dibuat oleh lab.py build)
 lab/results.json          # hasil pengujian terakhir
 lab/verify.log            # log lengkap eksekusi verify
-LAPORAN.md                # lembar kerja + jawaban analisis A.1–A.4
+LAPORAN.md                # lembar kerja + jawaban analisis A.1-A.4
 ```
