@@ -1,0 +1,55 @@
+#cloud-config
+hostname: vm-web1
+preserve_hostname: false
+manage_etc_hosts: true
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: ubuntu
+    gecos: Ubuntu
+    groups: [adm, sudo]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: false
+    passwd: "$6$JNGKhYw3kHD9wwYJ$YzCFV2vcOxNprEbeBJYdZPCfB3BUxwq3mzxxDP4tMbbDAMz/AU0u1fJeNzjNnpkhRt/jdVjg0dhk/HqTNLcA61"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsla2s7psJ+dhfjwAFC8ianIEf7L0U5i2tvC9zsDpsm gns3-lab
+package_update: true
+packages:
+  - nginx
+  - htop
+  - curl
+  - net-tools
+write_files:
+  - path: /var/www/html/index.html
+    permissions: '0644'
+    owner: root:root
+    content: |
+      <!DOCTYPE html>
+      <html>
+      <head><title>Backend Server 1</title></head>
+      <body style="font-family: sans-serif; text-align: center; margin-top: 50px;">
+          <h1>Respons dari BACKEND SERVER 1 (vm-web1)</h1>
+          <p>IP Address: 192.168.100.11</p>
+      </body>
+      </html>
+  - path: /usr/local/bin/res-sample
+    permissions: '0755'
+    owner: root:root
+    content: |
+      #!/usr/bin/env bash
+      # res-sample <jumlah_sample> <interval_detik>
+      n=${1:-60}; iv=${2:-0.5}
+      pt=0; pi=0
+      for _ in $(seq "$n"); do
+        read -r _ u ni sy id io irq sirq st _ < /proc/stat
+        t=$((u+ni+sy+id+io+irq+sirq+st)); i=$((id+io))
+        if [ "$pt" -eq 0 ]; then cpu=0; else dt=$((t-pt)); di=$((i-pi)); cpu=$(( 100*(dt-di)/dt )); fi
+        mem=$(free -m | awk '/^Mem:/ {printf "%d", ($3*100)/$2}')
+        echo "$(date +%s.%N) cpu=$cpu mem=$mem"
+        pt=$t; pi=$i
+        sleep "$iv"
+      done
+runcmd:
+  - systemctl enable --now nginx
+  - hostnamectl set-hostname vm-web1

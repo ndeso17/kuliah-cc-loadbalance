@@ -1,0 +1,120 @@
+{
+  "roundrobin": {
+    "requests": {
+      "web1": 5,
+      "web2": 5,
+      "fail": 0
+    },
+    "access_log": {
+      "vm-web1": 5,
+      "vm-web2": 5
+    }
+  },
+  "weighted": {
+    "requests": {
+      "web1": 6,
+      "web2": 2,
+      "fail": 0
+    },
+    "access_log": {
+      "vm-web1": 6,
+      "vm-web2": 2
+    }
+  },
+  "leastconn": {
+    "requests": {
+      "web1": 5,
+      "web2": 5,
+      "fail": 0
+    },
+    "access_log": {
+      "vm-web1": 5,
+      "vm-web2": 5
+    }
+  },
+  "failover_service": {
+    "failed_requests": 0,
+    "switch_after": 0.35,
+    "last_web1_before_switch": 0.05,
+    "web1_recovered_after": 23.84,
+    "samples": 114,
+    "window_seconds": 34.5
+  },
+  "failover_poweroff": {
+    "failed_requests": 0,
+    "switch_after": 0.36,
+    "last_web1_before_switch": 0.05,
+    "web1_recovered_after": 44.81,
+    "samples": 128,
+    "window_seconds": 48.8,
+    "qemu_down_after": 1.5,
+    "backends_ready": true
+  },
+  "host_memory": {
+    "before": {
+      "available_mb": 6127,
+      "used_mb": 9602,
+      "swap_used_mb": 2006
+    },
+    "after": {
+      "available_mb": 6111,
+      "used_mb": 9618,
+      "swap_used_mb": 2006
+    }
+  },
+  "stress": {
+    "ab": {
+      "rps": 1692.95,
+      "mean_ms": 59.068,
+      "failed": 0.0,
+      "complete": 5000.0
+    },
+    "access_log": {
+      "vm-web1": 2500,
+      "vm-web2": 2500
+    },
+    "per_node": {
+      "vm-lb": {
+        "cpu_peak": 82,
+        "mem_peak": 35
+      },
+      "vm-web1": {
+        "cpu_peak": 52,
+        "mem_peak": 35
+      },
+      "vm-web2": {
+        "cpu_peak": 52,
+        "mem_peak": 36
+      }
+    }
+  },
+  "throughput": {
+    "roundrobin": {
+      "rps": 1837.82,
+      "mean_ms": 27.206,
+      "failed": 0,
+      "access_log": {
+        "vm-web1": 1000,
+        "vm-web2": 1000
+      }
+    },
+    "weighted": {
+      "rps": 1796.36,
+      "mean_ms": 27.834,
+      "failed": 0,
+      "access_log": {
+        "vm-web1": 1500,
+        "vm-web2": 500
+      }
+    },
+    "leastconn": {
+      "rps": 1819.91,
+      "mean_ms": 27.474,
+      "failed": 0,
+      "access_log": {
+        "vm-web1": 1004,
+        "vm-web2": 996
+      }
+    }
+  }
+}

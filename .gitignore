@@ -1,0 +1,10 @@
+# artefak generated
+__pycache__/
+*.pyc
+
+# seed ISO cloud-init (dibuat ulang oleh `python3 lab/lab.py build`)
+lab/seeds/
+
+# log runtime
+lab/gns3server.log
+setup/dnf-install.log

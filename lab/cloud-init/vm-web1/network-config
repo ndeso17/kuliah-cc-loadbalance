@@ -1,0 +1,21 @@
+version: 2
+ethernets:
+  lab0:
+    match:
+      macaddress: "52:54:00:aa:00:11"
+    set-name: lab0
+    dhcp4: false
+    optional: true
+    addresses: [192.168.100.11/24]
+  uplink0:
+    match:
+      macaddress: "52:54:00:bb:00:11"
+    set-name: uplink0
+    dhcp4: false
+    addresses: [192.168.122.11/24]
+    routes:
+      - to: default
+        via: 192.168.122.1
+        metric: 100
+    nameservers:
+      addresses: [1.1.1.1, 8.8.8.8]

@@ -1,0 +1,163 @@
+#cloud-config
+hostname: vm-lb
+preserve_hostname: false
+manage_etc_hosts: true
+ssh_pwauth: false
+disable_root: true
+users:
+  - name: ubuntu
+    gecos: Ubuntu
+    groups: [adm, sudo]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: false
+    passwd: "$6$JNGKhYw3kHD9wwYJ$YzCFV2vcOxNprEbeBJYdZPCfB3BUxwq3mzxxDP4tMbbDAMz/AU0u1fJeNzjNnpkhRt/jdVjg0dhk/HqTNLcA61"
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsla2s7psJ+dhfjwAFC8ianIEf7L0U5i2tvC9zsDpsm gns3-lab
+package_update: true
+packages:
+  - nginx
+  - htop
+  - curl
+  - net-tools
+write_files:
+  - path: /etc/nginx/sites-available/load-balancer.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      upstream backend_cluster {
+          # Algoritma default: Round Robin
+          server 192.168.100.11:80 max_fails=3 fail_timeout=10s;
+          server 192.168.100.12:80 max_fails=3 fail_timeout=10s;
+      }
+
+      server {
+          listen 80;
+          server_name _;
+
+          location / {
+              proxy_pass http://backend_cluster;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+
+              # Pengaturan timeout untuk mempercepat deteksi kegagalan backend
+              proxy_connect_timeout 3s;
+              proxy_read_timeout 5s;
+          }
+      }
+  - path: /usr/local/share/lb/roundrobin.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      upstream backend_cluster {
+          # Algoritma default: Round Robin
+          server 192.168.100.11:80 max_fails=3 fail_timeout=10s;
+          server 192.168.100.12:80 max_fails=3 fail_timeout=10s;
+      }
+
+      server {
+          listen 80;
+          server_name _;
+
+          location / {
+              proxy_pass http://backend_cluster;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+
+              # Pengaturan timeout untuk mempercepat deteksi kegagalan backend
+              proxy_connect_timeout 3s;
+              proxy_read_timeout 5s;
+          }
+      }
+  - path: /usr/local/share/lb/weighted.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      upstream backend_cluster {
+          server 192.168.100.11:80 weight=3 max_fails=3 fail_timeout=10s;
+          server 192.168.100.12:80 weight=1 max_fails=3 fail_timeout=10s;
+      }
+
+      server {
+          listen 80;
+          server_name _;
+
+          location / {
+              proxy_pass http://backend_cluster;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_connect_timeout 3s;
+              proxy_read_timeout 5s;
+          }
+      }
+  - path: /usr/local/share/lb/leastconn.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      upstream backend_cluster {
+          least_conn;
+          server 192.168.100.11:80 max_fails=3 fail_timeout=10s;
+          server 192.168.100.12:80 max_fails=3 fail_timeout=10s;
+      }
+
+      server {
+          listen 80;
+          server_name _;
+
+          location / {
+              proxy_pass http://backend_cluster;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+              proxy_connect_timeout 3s;
+              proxy_read_timeout 5s;
+          }
+      }
+  - path: /usr/local/bin/lb-set-algo
+    permissions: '0755'
+    owner: root:root
+    content: |
+      #!/usr/bin/env bash
+      # lb-set-algo roundrobin|weighted|leastconn
+      set -euo pipefail
+      case "${1:-}" in
+        roundrobin) SRC=/usr/local/share/lb/roundrobin.conf ;;
+        weighted)   SRC=/usr/local/share/lb/weighted.conf ;;
+        leastconn)  SRC=/usr/local/share/lb/leastconn.conf ;;
+        *) echo "usage: lb-set-algo roundrobin|weighted|leastconn" >&2; exit 1 ;;
+      esac
+      install -m 0644 "$SRC" /etc/nginx/sites-available/load-balancer.conf
+      nginx -t >/dev/null 2>&1
+      systemctl reload nginx
+      echo "algoritma aktif: $1"
+  - path: /usr/local/bin/res-sample
+    permissions: '0755'
+    owner: root:root
+    content: |
+      #!/usr/bin/env bash
+      # res-sample <jumlah_sample> <interval_detik>
+      n=${1:-60}; iv=${2:-0.5}
+      pt=0; pi=0
+      for _ in $(seq "$n"); do
+        read -r _ u ni sy id io irq sirq st _ < /proc/stat
+        t=$((u+ni+sy+id+io+irq+sirq+st)); i=$((id+io))
+        if [ "$pt" -eq 0 ]; then cpu=0; else dt=$((t-pt)); di=$((i-pi)); cpu=$(( 100*(dt-di)/dt )); fi
+        mem=$(free -m | awk '/^Mem:/ {printf "%d", ($3*100)/$2}')
+        echo "$(date +%s.%N) cpu=$cpu mem=$mem"
+        pt=$t; pi=$i
+        sleep "$iv"
+      done
+runcmd:
+  - rm -f /etc/nginx/sites-enabled/default
+  - ln -sf /etc/nginx/sites-available/load-balancer.conf /etc/nginx/sites-enabled/load-balancer.conf
+  - nginx -t
+  - systemctl enable --now nginx
+  - systemctl reload nginx
+  - hostnamectl set-hostname vm-lb
