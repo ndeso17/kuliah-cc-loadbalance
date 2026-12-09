@@ -92,6 +92,7 @@ sudo lb-set-algo leastconn
 |---|---|
 | `QEMU tidak ditemukan` | jalankan `sudo bash setup/00-deps.sh` |
 | `Could not find qemu-img in ...` | sudah ditangani: `lab.py` membuat `~/GNS3/qemu-bin/` (symlink `qemu-kvm` + `qemu-img`) |
+| GUI: `No module named 'sip'` lalu `Can't import Qt modules` | gns3-gui 2.2.63 butuh **PyQt6**, bukan PyQt5. Perbaiki: `~/.local/share/gns3-venv/bin/pip install PyQt6 PyQt6-sip` |
 | Host tidak bisa `curl 192.168.100.10` | pastikan `br-lab` punya IP: `ip -4 addr show br-lab`; jika belum, jalankan ulang `setup/00-deps.sh` |
 | GNS3 gagal membuat `ethernet_switch` | EL10 tidak punya Dynamips; lab ini memakai Cloud node → `br-lab` |
 | RAM menipis / swap tinggi | VM 768 MB; client sudah pindah ke host; hentikan project lain sebelum `start` |
