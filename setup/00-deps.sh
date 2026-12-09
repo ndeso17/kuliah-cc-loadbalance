@@ -135,6 +135,49 @@ fi
 echo "==> [4/5] Hak akses"
 usermod -aG kvm "$TARGET_USER" 2>/dev/null || true
 
+echo "==> [4b/5] Alias SSH ke VM lab di ~$TARGET_USER/.ssh/config"
+TARGET_HOME="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+SSH_DIR="$TARGET_HOME/.ssh"
+SSH_CFG="$SSH_DIR/config"
+mkdir -p "$SSH_DIR"
+if ! grep -qx "Host vm-lb" "$SSH_CFG" 2>/dev/null; then
+    cat >> "$SSH_CFG" <<'SSHEOF'
+
+# Lab GNS3 Cloud Computing (TugasLoadBalance)
+Host vm-lb
+  HostName 192.168.122.10
+  User ubuntu
+  IdentityFile ~/.ssh/lab_gns3
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+
+Host vm-web1
+  HostName 192.168.122.11
+  User ubuntu
+  IdentityFile ~/.ssh/lab_gns3
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+
+Host vm-web2
+  HostName 192.168.122.12
+  User ubuntu
+  IdentityFile ~/.ssh/lab_gns3
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+
+Host 192.168.122.*
+  User ubuntu
+  IdentityFile ~/.ssh/lab_gns3
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+SSHEOF
+    chown "$TARGET_USER": "$SSH_CFG" 2>/dev/null || true
+    chmod 600 "$SSH_CFG"
+    echo "    alias vm-lb, vm-web1, vm-web2 ditambahkan ke $SSH_CFG"
+else
+    echo "    alias sudah ada di $SSH_CFG"
+fi
+
 echo "==> [5/5] Verifikasi"
 MISSING=()
 if ! command -v qemu-system-x86_64 >/dev/null 2>&1 && [[ ! -x /usr/libexec/qemu-kvm ]]; then

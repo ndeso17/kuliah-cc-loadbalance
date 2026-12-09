@@ -27,6 +27,17 @@ Hasil lengkap ada di [`LAPORAN.md`](LAPORAN.md) dan `lab/results.json`.
 
 Login VM: `ubuntu` / `ubuntu`, `sudo` tanpa password, SSH key `~/.ssh/lab_gns3` terpasang.
 
+`setup/00-deps.sh` sekaligus menambahkan entri `~/.ssh/config` berikut, jadi cukup:
+
+```bash
+ssh vm-lb      # 192.168.122.10
+ssh vm-web1    # 192.168.122.11
+ssh vm-web2    # 192.168.122.12
+```
+
+Kalau entri belum ada, tambahkan manual atau pakai bentuk lengkap
+`ssh -i ~/.ssh/lab_gns3 ubuntu@192.168.122.10`.
+
 > `lab0` adalah jaringan praktikum yang diuji. `uplink0` hanya untuk internet dan akses
 > SSH dari laptop, jadi tidak memengaruhi hasil load balancing.
 
