@@ -65,6 +65,9 @@ python3 lab/lab.py status
 python3 lab/lab.py stop
 ```
 
+Langkah pengujian manual yang runtut (per terminal, termasuk pengambilan
+screenshot dan tabel pencatatan) ada di [PENGUJIAN.md](PENGUJIAN.md).
+
 ## Membuka GUI GNS3
 
 ```bash
@@ -119,4 +122,5 @@ lab/seeds/*.iso           # seed ISO NoCloud (dibuat oleh lab.py build)
 lab/results.json          # hasil pengujian terakhir
 lab/verify.log            # log lengkap eksekusi verify
 LAPORAN.md                # lembar kerja + jawaban analisis A.1-A.4
+PENGUJIAN.md              # langkah pengujian manual per terminal + tabel hasil
 ```
