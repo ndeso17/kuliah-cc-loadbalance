@@ -566,7 +566,7 @@ def render_docx(sections, env, out):
 
 def render_pdf(sections, env, out):
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import cm
@@ -600,7 +600,7 @@ def render_pdf(sections, env, out):
 
     ss = getSampleStyleSheet()
     body = ParagraphStyle("Body", parent=ss["BodyText"], fontName=base, fontSize=9.5,
-                          leading=14, alignment=TA_JUSTIFY, spaceAfter=6)
+                          leading=14, alignment=TA_LEFT, spaceAfter=6)
     h1 = ParagraphStyle("H1", parent=ss["Heading1"], fontName=bold, fontSize=14,
                         leading=18, textColor=colors.HexColor("#1F3A5F"),
                         spaceBefore=14, spaceAfter=6)

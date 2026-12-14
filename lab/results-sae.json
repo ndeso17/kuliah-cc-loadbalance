@@ -1,0 +1,123 @@
+{
+  "roundrobin": {
+    "requests": {
+      "web1": 5,
+      "web2": 5,
+      "fail": 0
+    },
+    "access_log": {
+      "vm-web1": 5,
+      "vm-web2": 5
+    }
+  },
+  "weighted": {
+    "requests": {
+      "web1": 6,
+      "web2": 2,
+      "fail": 0
+    },
+    "access_log": {
+      "vm-web1": 6,
+      "vm-web2": 2
+    }
+  },
+  "leastconn": {
+    "requests": {
+      "web1": 4,
+      "web2": 6,
+      "fail": 0
+    },
+    "access_log": {
+      "vm-web1": 4,
+      "vm-web2": 6
+    }
+  },
+  "throughput": {
+    "roundrobin": {
+      "rps": 3300.32,
+      "mean_ms": 30.3,
+      "failed": 0.0,
+      "complete": 5000.0,
+      "access_log": {
+        "vm-web1": 2500,
+        "vm-web2": 2500
+      }
+    },
+    "weighted": {
+      "rps": 2789.9,
+      "mean_ms": 35.844,
+      "failed": 0.0,
+      "complete": 5000.0,
+      "access_log": {
+        "vm-web1": 3750,
+        "vm-web2": 1250
+      }
+    },
+    "leastconn": {
+      "rps": 3188.24,
+      "mean_ms": 31.365,
+      "failed": 0.0,
+      "complete": 5000.0,
+      "access_log": {
+        "vm-web1": 2618,
+        "vm-web2": 2382
+      }
+    }
+  },
+  "failover_service": {
+    "failed_requests": 0,
+    "switch_after": 0.08,
+    "last_web1_before_switch": -0.23,
+    "web1_recovered_after": 23.15,
+    "samples": 114,
+    "window_seconds": 34.8
+  },
+  "failover_poweroff": {
+    "failed_requests": 0,
+    "switch_after": 0.69,
+    "last_web1_before_switch": 0.38,
+    "web1_recovered_after": 45.03,
+    "samples": 144,
+    "window_seconds": 54.0,
+    "qemu_down_after": 1.66,
+    "backends_ready": true
+  },
+  "host_memory": {
+    "before": {
+      "available_mb": 3507,
+      "used_mb": 4099,
+      "swap_used_mb": 0
+    },
+    "after": {
+      "available_mb": 3518,
+      "used_mb": 4088,
+      "swap_used_mb": 0
+    }
+  },
+  "stress": {
+    "ab": {
+      "rps": 2680.09,
+      "mean_ms": 37.312,
+      "failed": 0.0,
+      "complete": 5000.0
+    },
+    "access_log": {
+      "vm-web1": 2500,
+      "vm-web2": 2500
+    },
+    "per_node": {
+      "vm-lb": {
+        "cpu_peak": 98,
+        "mem_peak": 37
+      },
+      "vm-web1": {
+        "cpu_peak": 42,
+        "mem_peak": 35
+      },
+      "vm-web2": {
+        "cpu_peak": 49,
+        "mem_peak": 38
+      }
+    }
+  }
+}

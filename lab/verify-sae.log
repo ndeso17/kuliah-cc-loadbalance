@@ -1,0 +1,109 @@
+
+=== 0. Cek konektivitas (client = host 192.168.100.1) ===
+  host -> 192.168.100.11: HTTP 200
+  host -> 192.168.100.12: HTTP 200
+  host -> 192.168.100.10: HTTP 200
+
+=== 1. Round Robin (10 request) ===
+  respons: web1=5 web2=5 gagal=0
+  access log: web1=5 web2=5
+
+=== 2. Weighted Round Robin 3:1 (8 request) ===
+  respons: web1=6 web2=2 gagal=0
+  access log: web1=6 web2=2
+
+=== 3. Least Connections (10 request paralel) ===
+  respons: web1=4 web2=6 gagal=0
+  access log: web1=4 web2=6
+
+=== 3b. Throughput per algoritma: ab -n 5000 -c 100 (3 ulangan) ===
+  roundrobin ulangan 1: RPS=4795.3 mean=20.854 ms gagal=0.0
+  weighted   ulangan 1: RPS=3074.3 mean=32.528 ms gagal=0.0
+  leastconn  ulangan 1: RPS=2850.77 mean=35.078 ms gagal=0.0
+  weighted   ulangan 2: RPS=2741.99 mean=36.47 ms gagal=0.0
+  leastconn  ulangan 2: RPS=3537.59 mean=28.268 ms gagal=0.0
+  roundrobin ulangan 2: RPS=2731.83 mean=36.605 ms gagal=0.0
+  leastconn  ulangan 3: RPS=3188.24 mean=31.365 ms gagal=0.0
+  roundrobin ulangan 3: RPS=3300.32 mean=30.3 ms gagal=0.0
+  weighted   ulangan 3: RPS=2789.9 mean=35.844 ms gagal=0.0
+  roundrobin median: RPS=3300.32 mean=30.3 ms web1=2500 web2=2500
+  weighted   median: RPS=2789.9 mean=35.844 ms web1=3750 web2=1250
+  leastconn  median: RPS=3188.24 mean=31.365 ms web1=2618 web2=2382
+
+=== 4. Failover A: service down (systemctl stop nginx di vm-web1) ===
+  request gagal dilihat client: 0/114
+  request terakhir yang dilayani web1: -0.23 s relatif tindakan
+  trafik dialihkan penuh ke web2: +0.08 s
+  web1 melayani lagi setelah start: +23.15 s
+
+=== 5. Failover B: VM power off (node stop via GNS3 API) ===
+  proses QEMU vm-web1 mati pada +1.66 s
+  request gagal dilihat client: 0/144
+  request terakhir yang dilayani web1: 0.38 s relatif tindakan
+  trafik dialihkan penuh ke web2: +0.69 s
+  web1 melayani lagi setelah boot: +45.03 s
+
+=== 6. Stress test: ab -n 5000 -c 100 ===
+  memori host sebelum tes: {'available_mb': 3507, 'used_mb': 4099, 'swap_used_mb': 0}
+This is ApacheBench, Version 2.3 <$Revision: 1923142 $>
+Copyright 1996 Adam Twiss, Zeus Technology Ltd, http://www.zeustech.net/
+Licensed to The Apache Software Foundation, http://www.apache.org/
+
+Benchmarking 192.168.100.10 (be patient)
+Completed 500 requests
+Completed 1000 requests
+Completed 1500 requests
+Completed 2000 requests
+Completed 2500 requests
+Completed 3000 requests
+Completed 3500 requests
+Completed 4000 requests
+Completed 4500 requests
+Completed 5000 requests
+Finished 5000 requests
+
+
+Server Software:        nginx/1.24.0
+Server Hostname:        192.168.100.10
+Server Port:            80
+
+Document Path:          /
+Document Length:        253 bytes
+
+Concurrency Level:      100
+Time taken for tests:   1.866 seconds
+Complete requests:      5000
+Failed requests:        0
+Total transferred:      2470000 bytes
+HTML transferred:       1265000 bytes
+Requests per second:    2680.09 [#/sec] (mean)
+Time per request:       37.312 [ms] (mean)
+Time per request:       0.373 [ms] (mean, across all concurrent requests)
+Transfer rate:          1292.93 [Kbytes/sec] received
+
+Connection Times (ms)
+              min  mean[+/-sd] median   max
+Connect:        0    2   1.1      2       9
+Processing:     5   17  50.5     12    1023
+Waiting:        2   17  50.5     12    1023
+Total:          6   19  50.5     14    1025
+
+Percentage of the requests served within a certain time (ms)
+  50%     14
+  66%     15
+  75%     16
+  80%     17
+  90%     19
+  95%     23
+  98%     35
+  99%     51
+ 100%   1025 (longest request)
+
+  RPS=2680.09 | mean=37.312 ms | failed=0.0
+  distribusi access log: web1=2500 web2=2500
+  vm-lb      puncak CPU=98% RAM=37%
+  vm-web1    puncak CPU=42% RAM=35%
+  vm-web2    puncak CPU=49% RAM=38%
+  memori host sesudah tes: {'available_mb': 3518, 'used_mb': 4088, 'swap_used_mb': 0}
+
+hasil disimpan: /home/sae/Documents/Kuliah/CloudComputing/lab/results.json
