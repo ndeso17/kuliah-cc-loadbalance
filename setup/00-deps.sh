@@ -18,7 +18,7 @@ LOG="$DIR/setup/dnf-install.log"
 : > "$LOG"
 chmod 666 "$LOG"
 
-DNF=(dnf -y --setopt=skip_if_unavailable=True --disablerepo='igos-epel*')
+DNF=(dnf -y --setopt=skip_if_unavailable=True --disablerepo='igos-epel*' --disablerepo='cloudflare*')
 
 log() { echo "$*" | tee -a "$LOG"; }
 run_dnf() { "${DNF[@]}" install "$@" >>"$LOG" 2>&1; }
@@ -33,6 +33,7 @@ CANDIDATES=(
     genisoimage xorriso
     python3-pip python3-devel
     net-tools iproute openssh-clients
+    httpd-tools telnet
     xcb-util-cursor mesa-libGL libxkbcommon-x11
     tar gzip unzip
 )
