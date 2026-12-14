@@ -782,6 +782,22 @@ def configure_lb():
         print("  PERINGATAN: reload nginx:", (out + " " + err).strip()[:200])
 
 
+AB_PATTERNS = (
+    ("rps", r"Requests per second:\s+([\d.]+)"),
+    ("mean_ms", r"Time per request:\s+([\d.]+).*\[ms\]"),
+    ("failed", r"Failed requests:\s+(\d+)"),
+    ("complete", r"Complete requests:\s+(\d+)"),
+)
+
+
+def parse_ab(out):
+    stats = {}
+    for key, pat in AB_PATTERNS:
+        m = re.search(pat, out)
+        stats[key] = float(m.group(1)) if m else None
+    return stats
+
+
 def verify():
     configure_lb()
     pid = project_id()
@@ -819,6 +835,19 @@ def verify():
     res["leastconn"] = dict(requests=c, access_log=logs)
     print(f"  respons: web1={c['web1']} web2={c['web2']} gagal={c['fail']}")
     print(f"  access log: web1={logs['vm-web1']} web2={logs['vm-web2']}")
+
+    print("\n=== 3b. Throughput per algoritma: ab -n 2000 -c 100 ===")
+    res["throughput"] = {}
+    for algo in ("roundrobin", "weighted", "leastconn"):
+        set_algo(algo)
+        host_cmd("ab -q -n 100 -c 10 http://192.168.100.10/ >/dev/null 2>&1")
+        truncate_logs()
+        out, err, rc = host_cmd("ab -n 2000 -c 100 http://192.168.100.10/ 2>&1", timeout=600)
+        st = parse_ab(out)
+        logs = log_counts()
+        res["throughput"][algo] = dict(st, access_log=logs)
+        print(f"  {algo:10s} RPS={st['rps']} mean={st['mean_ms']} ms "
+              f"gagal={st['failed']} | web1={logs['vm-web1']} web2={logs['vm-web2']}")
 
     set_algo("roundrobin")
 
@@ -880,13 +909,7 @@ def verify():
         run_sampler(n["name"], 60)
     out, err, rc = host_cmd("ab -n 5000 -c 100 http://192.168.100.10/ 2>&1", timeout=900)
     print(out)
-    stats = {}
-    for key, pat in (("rps", r"Requests per second:\s+([\d.]+)"),
-                     ("mean_ms", r"Time per request:\s+([\d.]+).*\[ms\]"),
-                     ("failed", r"Failed requests:\s+(\d+)"),
-                     ("complete", r"Complete requests:\s+(\d+)")):
-        m = re.search(pat, out)
-        stats[key] = float(m.group(1)) if m else None
+    stats = parse_ab(out)
     logs = log_counts()
     res["stress"] = dict(ab=stats, access_log=logs, per_node={})
     print(f"  RPS={stats['rps']} | mean={stats['mean_ms']} ms | failed={stats['failed']}")
