@@ -836,7 +836,7 @@ def verify():
     print(f"  respons: web1={c['web1']} web2={c['web2']} gagal={c['fail']}")
     print(f"  access log: web1={logs['vm-web1']} web2={logs['vm-web2']}")
 
-    print("\n=== 3b. Throughput per algoritma: ab -n 2000 -c 100 (3 ulangan) ===")
+    print("\n=== 3b. Throughput per algoritma: ab -n 5000 -c 100 (3 ulangan) ===")
     res["throughput"] = {}
     algos = ["roundrobin", "weighted", "leastconn"]
     runs = {a: [] for a in algos}
@@ -844,9 +844,9 @@ def verify():
         for algo in algos[rep:] + algos[:rep]:
             set_algo(algo)
             time.sleep(2)
-            host_cmd("ab -q -n 100 -c 10 http://192.168.100.10/ >/dev/null 2>&1")
+            host_cmd("ab -q -n 1000 -c 100 http://192.168.100.10/ >/dev/null 2>&1")
             truncate_logs()
-            out, err, rc = host_cmd("ab -n 2000 -c 100 http://192.168.100.10/ 2>&1", timeout=600)
+            out, err, rc = host_cmd("ab -n 5000 -c 100 http://192.168.100.10/ 2>&1", timeout=900)
             st = parse_ab(out)
             st["access_log"] = log_counts()
             runs[algo].append(st)
@@ -899,6 +899,9 @@ def verify():
             break
     time.sleep(5)
     ready = wait_backends_ready()
+    if ready:
+        # biarkan monitor sempat mencatat web1 lagi (rotasi RR ~2 sampel/detik)
+        time.sleep(8)
     rows = stop_monitor()
     m = failover_metrics(rows, t_action)
     m["qemu_down_after"] = down_at

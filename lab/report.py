@@ -64,6 +64,20 @@ def num(value, digits=2):
     return s.replace(".", ",")
 
 
+def secs(value, digits=2, plus=False):
+    if not isinstance(value, (int, float)):
+        return "tidak terdeteksi"
+    return ("+" if plus else "") + num(value, digits) + " detik"
+
+
+def rel_secs(value, digits=2):
+    if not isinstance(value, (int, float)):
+        return "tidak terdeteksi"
+    if value < 0:
+        return num(abs(value), digits) + " detik sebelum aksi"
+    return num(value, digits) + " detik setelah aksi"
+
+
 def get(d, *keys, default="tidak diukur"):
     cur = d
     for k in keys:
@@ -161,7 +175,7 @@ def build_sections(res, env):
              "RPS", "Waktu respons (ms)", "Catatan"]]
     rows.append([
         "1. Round Robin (default)",
-        "{} : {} ({} request) / {} (2000 request)".format(
+        "{} : {} ({} request) / {} (5000 request)".format(
             rr_small.get("web1", "?"), rr_small.get("web2", "?"), rr_total,
             dist(get(tp, "roundrobin", "access_log"))),
         num(get(tp, "roundrobin", "rps"), 1),
@@ -210,10 +224,15 @@ def build_sections(res, env):
               "python3 lab/lab.py verify pada host ini. Log lengkap tersedia di "
               "lab/verify.log dan data mentah di lab/results.json."),
         ("table", rows),
-        ("p", "Keterangan: RPS dan waktu respons adalah hasil 2000 request dengan "
-              "100 koneksi konkuren kecuali disebut lain. Distribusi dihitung dari "
+        ("p", "Keterangan: RPS dan waktu respons adalah median dari tiga ulangan "
+              "5000 request dengan 100 koneksi konkuren (satu putaran pemanasan "
+              "1000 request sebelum tiap ulangan). Distribusi dihitung dari "
               "selisih jumlah baris access.log tiap backend sebelum dan sesudah "
               "pengujian."),
+        ("p", "Pada host ini angka RPS berfluktuasi cukup besar (sekitar 20 persen) "
+              "karena governor CPU powersave dan beban tiga VM di satu laptop. "
+              "Karena itu perbandingan antar algoritma difokuskan pada rasio "
+              "distribusi request, bukan pada selisih RPS yang kecil."),
     ]))
 
     stress_rows = [
@@ -243,21 +262,21 @@ def build_sections(res, env):
         ["Aksi", "systemctl stop nginx di vm-web1", "node QEMU vm-web1 dihentikan"],
         ["Waktu QEMU benar-benar mati",
          "tidak berlaku",
-         "+{} detik".format(num(get(fb, "qemu_down_after"), 1))],
+         secs(get(fb, "qemu_down_after"), 1, plus=True)],
         ["Request gagal dilihat client",
          "{} dari {}".format(get(fa, "failed_requests", default="?"),
                              get(fa, "samples", default="?")),
          "{} dari {}".format(get(fb, "failed_requests", default="?"),
                              get(fb, "samples", default="?"))],
         ["Trafik dialihkan penuh ke web2",
-         "+{} detik".format(num(get(fa, "switch_after"), 2)),
-         "+{} detik".format(num(get(fb, "switch_after"), 2))],
+         secs(get(fa, "switch_after"), 2, plus=True),
+         secs(get(fb, "switch_after"), 2, plus=True)],
         ["Request terakhir yang masih dilayani web1",
-         "{} detik setelah aksi".format(num(get(fa, "last_web1_before_switch"), 2)),
-         "{} detik setelah aksi".format(num(get(fb, "last_web1_before_switch"), 2))],
+         rel_secs(get(fa, "last_web1_before_switch")),
+         rel_secs(get(fb, "last_web1_before_switch"))],
         ["web1 melayani lagi setelah pulih",
-         "+{} detik".format(num(get(fa, "web1_recovered_after"), 1)),
-         "+{} detik".format(num(get(fb, "web1_recovered_after"), 1))],
+         secs(get(fa, "web1_recovered_after"), 1, plus=True),
+         secs(get(fb, "web1_recovered_after"), 1, plus=True)],
     ]
     sections.append(("Detail Failover", [
         ("table", fail_rows),
@@ -272,7 +291,7 @@ def build_sections(res, env):
               "Round Robin memberi peluang yang sama ke semua node, sehingga node "
               "kecil menerima beban yang sama dengan node besar dan lebih dulu menjadi "
               "bottleneck. Pada pengujian ini bobot 3:1 menghasilkan distribusi "
-              "{} (2000 request), mengikuti bobot secara tepat. Jika vm-web1 "
+              "{} (5000 request), mengikuti bobot secara tepat. Jika vm-web1 "
               "memiliki kapasitas tiga kali vm-web2, pembagian 3:1 membuat kedua node "
               "selesai mendekati waktu yang sama.".format(dist(get(tp, "weighted", "access_log")))),
         ("p", "Least Connections unggul ketika durasi request bervariasi atau ada "
@@ -281,7 +300,7 @@ def build_sections(res, env):
               "paling sedikit, sehingga node yang sedang memegang banyak request lambat "
               "tidak terus dibebani. Pada lab ini semua request identik dan sangat "
               "cepat (halaman statis), sehingga hasilnya praktis seimbang, {} "
-              "dari 2000 request, hampir sama dengan Round Robin. Perbedaan baru akan "
+              "dari 5000 request, hampir sama dengan Round Robin. Perbedaan baru akan "
               "terlihat jika salah satu backend sengaja diperlambat.".format(
                   dist(get(tp, "leastconn", "access_log")))),
         ("p", "Kesimpulan: Round Robin cocok untuk backend homogen dan request "
@@ -308,11 +327,11 @@ def build_sections(res, env):
                   num(get(fb, "switch_after"), 2), get(fb, "failed_requests", default="?"),
                   get(fb, "samples", default="?"))),
         ("p", "Pemulihan memakai mekanisme pasif: setelah fail_timeout lewat, NGINX "
-              "mencoba backend lagi. Pada pengujian ini web1 kembali melayani {} detik "
-              "setelah nginx dinyalakan dan {} detik setelah VM di-boot ulang, karena "
+              "mencoba backend lagi. Pada pengujian ini web1 kembali melayani {} "
+              "setelah nginx dinyalakan dan {} setelah VM di-boot ulang, karena "
               "waktu boot ditambah masa tunggu fail_timeout.".format(
-                  num(get(fa, "web1_recovered_after"), 1),
-                  num(get(fb, "web1_recovered_after"), 1))),
+                  secs(get(fa, "web1_recovered_after"), 1),
+                  secs(get(fb, "web1_recovered_after"), 1))),
         ("h", "B.3. Node mana yang paling tinggi kenaikan CPU-nya saat stress test?"),
         ("p", "Load balancer vm-lb paling tinggi, yaitu {} persen, sedangkan vm-web1 "
               "dan vm-web2 masing-masing {} persen dan {} persen. Alasannya: setiap "
