@@ -60,6 +60,9 @@ python3 lab/lab.py start
 # sampling CPU/RAM tiap VM + memori host  -> lab/results.json & lab/verify.log
 python3 lab/lab.py verify
 
+# bangkitkan laporan akhir (md, docx, pdf) dari lab/results.json -> laporan/
+python3 lab/report.py
+
 # status / matikan
 python3 lab/lab.py status
 python3 lab/lab.py stop
@@ -121,6 +124,8 @@ lab/cloud-init/<node>/    # user-data, meta-data, network-config per node
 lab/seeds/*.iso           # seed ISO NoCloud (dibuat oleh lab.py build)
 lab/results.json          # hasil pengujian terakhir
 lab/verify.log            # log lengkap eksekusi verify
+lab/report.py             # generator laporan akhir (md/docx/pdf)
+laporan/                  # keluaran laporan akhir
 LAPORAN.md                # lembar kerja + jawaban analisis A.1-A.4
 PENGUJIAN.md              # langkah pengujian manual per terminal + tabel hasil
 ```
