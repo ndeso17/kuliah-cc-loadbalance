@@ -836,18 +836,29 @@ def verify():
     print(f"  respons: web1={c['web1']} web2={c['web2']} gagal={c['fail']}")
     print(f"  access log: web1={logs['vm-web1']} web2={logs['vm-web2']}")
 
-    print("\n=== 3b. Throughput per algoritma: ab -n 2000 -c 100 ===")
+    print("\n=== 3b. Throughput per algoritma: ab -n 2000 -c 100 (3 ulangan) ===")
     res["throughput"] = {}
-    for algo in ("roundrobin", "weighted", "leastconn"):
-        set_algo(algo)
-        host_cmd("ab -q -n 100 -c 10 http://192.168.100.10/ >/dev/null 2>&1")
-        truncate_logs()
-        out, err, rc = host_cmd("ab -n 2000 -c 100 http://192.168.100.10/ 2>&1", timeout=600)
-        st = parse_ab(out)
-        logs = log_counts()
-        res["throughput"][algo] = dict(st, access_log=logs)
-        print(f"  {algo:10s} RPS={st['rps']} mean={st['mean_ms']} ms "
-              f"gagal={st['failed']} | web1={logs['vm-web1']} web2={logs['vm-web2']}")
+    algos = ["roundrobin", "weighted", "leastconn"]
+    runs = {a: [] for a in algos}
+    for rep in range(3):
+        for algo in algos[rep:] + algos[:rep]:
+            set_algo(algo)
+            time.sleep(2)
+            host_cmd("ab -q -n 100 -c 10 http://192.168.100.10/ >/dev/null 2>&1")
+            truncate_logs()
+            out, err, rc = host_cmd("ab -n 2000 -c 100 http://192.168.100.10/ 2>&1", timeout=600)
+            st = parse_ab(out)
+            st["access_log"] = log_counts()
+            runs[algo].append(st)
+            print(f"  {algo:10s} ulangan {rep + 1}: RPS={st['rps']} "
+                  f"mean={st['mean_ms']} ms gagal={st['failed']}")
+    for algo in algos:
+        rows = sorted(runs[algo], key=lambda x: x["rps"] or 0)
+        mid = rows[len(rows) // 2]
+        res["throughput"][algo] = dict(mid)
+        logs = mid["access_log"]
+        print(f"  {algo:10s} median: RPS={mid['rps']} mean={mid['mean_ms']} ms "
+              f"web1={logs['vm-web1']} web2={logs['vm-web2']}")
 
     set_algo("roundrobin")
 
